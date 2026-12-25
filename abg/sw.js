@@ -1,18 +1,18 @@
 /* eslint-disable no-restricted-globals */
 /**
  * 血气助手 PWA 离线服务脚本（构建时自动生成）
- * 应用壳缓存：xueqi-pwa-v1.4.0-34b54809e7
+ * 应用壳缓存：xueqi-pwa-v1.4.0-6ccdf305d5
  * OCR 模型专用持久缓存：xueqi-ocr-models-v2
  */
 const APP_CACHE_PREFIX = 'xueqi-pwa-';
-const APP_CACHE_NAME = "xueqi-pwa-v1.4.0-34b54809e7";
+const APP_CACHE_NAME = "xueqi-pwa-v1.4.0-6ccdf305d5";
 const OCR_MODEL_CACHE_PREFIX = 'xueqi-ocr-models-';
 const OCR_MODEL_CACHE_NAME = 'xueqi-ocr-models-v2';
 const PRECACHE_URLS = [
   "./",
   "./apple-touch-icon.png",
-  "./assets/index-BN91tIuS.css",
-  "./assets/index-Czqkek-t.js",
+  "./assets/index-d5ggdMAA.css",
+  "./assets/index-DPxDzNW6.js",
   "./assets/official-account-qr-B9XUR0YP.png",
   "./assets/official-wechat-qr-CGNWvuZ8.jpg",
   "./assets/ort.wasm.min-CjztsyGi.js",
