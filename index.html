@@ -18,34 +18,105 @@
     <script>
       (function () {
         var SITE_HOST = 'luzjsnow.github.io';
+        var WEBSITE_ID = '40be845f-afec-4f02-83f1-d59893fc868b';
+        var UMAMI_GATEWAY = 'https://gateway.umami.is/api/send';
+
+        function isUmamiOptedOut() {
+          try {
+            return window.localStorage && window.localStorage.getItem('umami.disabled') === '1';
+          } catch (_) {
+            return false;
+          }
+        }
+
         function resolvePlatform() {
           if (window.__SCRIPTABLE_MODE__) {
-            return { url: '/ICU-app/ios-scriptable', tag: 'ios-scriptable', overrideHost: true };
+            return {
+              mode: 'scriptable',
+              url: '/ICU-app/ios-scriptable',
+              title: '微泵助手 · iOS Scriptable',
+              tag: 'ios-scriptable',
+              overrideHost: true,
+            };
           }
           var cap = window.Capacitor;
           var isAndroidNative =
             (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()) ||
             (window.location.hostname === 'localhost' && /Android/i.test(navigator.userAgent));
           if (isAndroidNative) {
-            return { url: '/ICU-app/android-apk', tag: 'android-apk', overrideHost: true };
+            return {
+              mode: 'android',
+              url: '/ICU-app/android-apk',
+              title: '微泵助手 · Android APK',
+              tag: 'android-apk',
+              overrideHost: true,
+            };
           }
           if (window.location.protocol === 'file:') {
-            return { url: '/ICU-app/single-html', tag: 'single-html', overrideHost: true };
+            return {
+              mode: 'single',
+              url: '/ICU-app/single-html',
+              title: '微泵助手 · 单文件离线版',
+              tag: 'single-html',
+              overrideHost: true,
+            };
+          }
+          var isLocalDev =
+            window.location.protocol === 'http:' &&
+            (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+          if (isLocalDev) {
+            return { mode: 'local-dev', url: null, title: null, tag: null, overrideHost: false };
           }
           var isStandalone =
             (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
             window.navigator.standalone === true;
           return {
+            mode: 'web',
             url: null,
+            title: null,
             tag: isStandalone ? 'pwa-standalone' : 'web',
             overrideHost: false,
           };
         }
+
+        function buildGatewayPacket(info) {
+          var sw = window.screen && window.screen.width ? Math.round(window.screen.width) : 390;
+          var sh = window.screen && window.screen.height ? Math.round(window.screen.height) : 844;
+          var lang = (navigator.language || 'zh-CN').slice(0, 16);
+          return {
+            headers: {
+              'Content-Type': 'application/json',
+              'x-umami-website-id': WEBSITE_ID,
+              'x-umami-hostname': SITE_HOST,
+            },
+            body: JSON.stringify({
+              type: 'event',
+              payload: {
+                website: WEBSITE_ID,
+                hostname: SITE_HOST,
+                url: info.url,
+                title: info.title || document.title || '微泵助手',
+                screen: sw + 'x' + sh,
+                language: lang,
+                referrer: '',
+                tag: info.tag,
+              },
+            }),
+          };
+        }
+
         window.__WEIBENG_UMAMI_SENT__ = false;
+        window.__WEIBENG_FALLBACK_SENT__ = false;
+
         window.weibengUmamiBeforeSend = function (_type, payload) {
           if (!payload || typeof payload !== 'object') return payload;
-          window.__WEIBENG_UMAMI_SENT__ = true;
+          if (isUmamiOptedOut() || window.__WEIBENG_FALLBACK_SENT__) return false;
           var info = resolvePlatform();
+          // iOS Scriptable 改由宿主原生 analyticsPing 发送，规避 file:// CORS 并防重复计数
+          if (info.mode === 'scriptable' || info.mode === 'local-dev') {
+            return false;
+          }
+          window.__WEIBENG_UMAMI_SENT__ = true;
           if (info.overrideHost) {
             payload.hostname = SITE_HOST;
             payload.url = info.url;
@@ -56,29 +127,60 @@
           }
           return payload;
         };
-        if (window.location.protocol === 'file:') {
-          window.addEventListener('load', function () {
-            if (navigator.onLine === false) return;
-            setTimeout(function () {
-              if (window.__WEIBENG_UMAMI_SENT__) return;
-              if (window.umami && typeof window.umami.track === 'function') {
-                try {
-                  var info = resolvePlatform();
-                  window.umami.track(function (props) {
-                    return Object.assign({}, props, {
-                      hostname: SITE_HOST,
-                      url: info.url,
-                      referrer: '',
-                      tag: info.tag,
-                    });
-                  });
-                } catch (_) {
-                  // 离线或受限环境静默忽略，不阻塞临床使用
-                }
+
+        window.addEventListener('load', function () {
+          if (isUmamiOptedOut() || navigator.onLine === false) return;
+          var info = resolvePlatform();
+
+          // 1. iOS Scriptable：走宿主原生 Request，免 CORS、4s 超时静默失败
+          if (info.mode === 'scriptable') {
+            if (window.__WEIBENG_UMAMI_SENT__) return;
+            if (typeof window.__SCRIPTABLE_SEND__ === 'function') {
+              window.__WEIBENG_UMAMI_SENT__ = true;
+              var scPacket = buildGatewayPacket(info);
+              try {
+                window.__SCRIPTABLE_SEND__({
+                  type: 'analyticsPing',
+                  url: UMAMI_GATEWAY,
+                  headers: scPacket.headers,
+                  body: scPacket.body,
+                });
+              } catch (_) {
+                // 静默忽略，不阻塞临床使用
               }
-            }, 1800);
-          });
-        }
+            }
+            return;
+          }
+
+          // 2. Android APK / 离线单文件 HTML：若 2.5s 后 script.js 未触发，走官方网关单次静默兜底
+          if (info.mode === 'android' || info.mode === 'single') {
+            setTimeout(function () {
+              if (window.__WEIBENG_UMAMI_SENT__ || window.__WEIBENG_FALLBACK_SENT__) return;
+              if (navigator.onLine === false || typeof fetch !== 'function') return;
+              window.__WEIBENG_UMAMI_SENT__ = true;
+              window.__WEIBENG_FALLBACK_SENT__ = true;
+              var packet = buildGatewayPacket(info);
+              try {
+                var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 3500) : null;
+                fetch(UMAMI_GATEWAY, {
+                  method: 'POST',
+                  headers: packet.headers,
+                  body: packet.body,
+                  credentials: 'omit',
+                  keepalive: true,
+                  signal: ctrl ? ctrl.signal : undefined,
+                })
+                  .catch(function () {})
+                  .finally(function () {
+                    if (timer !== null) clearTimeout(timer);
+                  });
+              } catch (_) {
+                // 断网或受限环境静默忽略
+              }
+            }, 2500);
+          }
+        });
       })();
     </script>
     <script
@@ -88,8 +190,8 @@
       data-website-id="40be845f-afec-4f02-83f1-d59893fc868b"
       data-before-send="weibengUmamiBeforeSend"
     ></script>
-    <script type="module" crossorigin src="./assets/index-Cf9FN0O-.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DblSSTjE.css">
+    <script type="module" crossorigin src="./assets/index-ZLk1AXML.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-7s55fVeu.css">
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased selection:bg-sky-200">
     <div id="root"></div>

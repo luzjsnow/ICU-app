@@ -1,19 +1,19 @@
 /* eslint-disable no-restricted-globals */
 /**
  * 微泵助手 PWA 离线缓存服务脚本（构建时自动生成）
- * 缓存版本：weibeng-pwa-v2.2.9-f308467ca6
+ * 缓存版本：weibeng-pwa-v2.3.0-e4af590927
  * 策略：
  *  1. install 阶段全量预缓存 HTML、JS、CSS、药库数据与图标，首次打开即具备 100% 离线能力；
  *  2. 导航请求（页面打开）采用 Network-First，联网优先同步最新药库，断网秒级回退本地缓存；
  *  3. 静态资源采用 Cache-First，确保病房/手术室弱网或无网环境下零延迟启动。
  */
 const CACHE_PREFIX = 'weibeng-pwa-';
-const CACHE_NAME = "weibeng-pwa-v2.2.9-f308467ca6";
+const CACHE_NAME = "weibeng-pwa-v2.3.0-e4af590927";
 const PRECACHE_URLS = [
   "./",
   "./apple-touch-icon.png",
-  "./assets/index-Cf9FN0O-.js",
-  "./assets/index-DblSSTjE.css",
+  "./assets/index-7s55fVeu.css",
+  "./assets/index-ZLk1AXML.js",
   "./assets/official-account-qr-B9XUR0YP.png",
   "./assets/official-wechat-qr-CGNWvuZ8.jpg",
   "./favicon.png",
