@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "床旁超声助手 · 临床床旁超声切面图谱与定量评估工作站",
+  "short_name": "床旁超声助手",
+  "description": "面向急诊、麻醉、重症、心内、呼吸及内外科临床医护人员的纯离线床旁超声（CCUS/POCUS）标准切面图谱、异常频谱对照与定量测量工作站（支持电脑大屏与手机离线 PWA）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050911",
+  "theme_color": "#060b15",
+  "lang": "zh-CN",
+  "categories": ["medical", "education", "utilities"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

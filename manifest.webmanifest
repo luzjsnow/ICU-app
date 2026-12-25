@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "微泵助手 · 临床微量泵换算与静脉配伍",
+  "short_name": "微泵助手",
+  "description": "面向临床医护人员的离线微量泵配比走速换算、浓缩减液、NEE/VIS 与 101 药静脉配伍速查工具（陆博士AI+应用团队）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
