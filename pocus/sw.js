@@ -1,7 +1,7 @@
 /* eslint-disable no-restricted-globals */
 /**
  * ICU 超声助手 PWA 离线缓存服务脚本（构建时自动生成）
- * 缓存版本：icupocus-pwa-v6.3.0-46b74a303b
+ * 缓存版本：icupocus-pwa-v6.3.0-26e5d7472c
  * 核心策略：
  *  1. install 阶段秒速预缓存 App Shell（HTML/JS/CSS/图标/11张写实解剖图）；
  *  2. 导航请求采用 Network-First（带 3.2s 弱网超时熔断，秒回本地缓存）；
@@ -9,12 +9,12 @@
  *  4. 支持页面通过 postMessage({ type: 'CACHE_ALL_MEDIA' }) 一键全量离线缓存全部 419 份影像与视频。
  */
 const CACHE_PREFIX = 'icupocus-pwa-';
-const CACHE_NAME = "icupocus-pwa-v6.3.0-46b74a303b";
+const CACHE_NAME = "icupocus-pwa-v6.3.0-26e5d7472c";
 const SHELL_PRECACHE_URLS = [
   "./",
   "./apple-touch-icon.png",
-  "./assets/index-CebzKRdn.js",
   "./assets/index-CovqoMAX.css",
+  "./assets/index-DzuHVtWR.js",
   "./assets/official-account-qr-B9XUR0YP.png",
   "./assets/official-wechat-qr-CGNWvuZ8.jpg",
   "./favicon.png",
