@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "血气助手 · 临床血气拍照识别与双理论速查",
+  "short_name": "血气助手",
+  "description": "面向临床医护人员的端侧离线血气拍照 OCR 与 Boston × Stewart 双理论速查工具（陆博士AI+应用团队）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070d19",
+  "theme_color": "#070d19",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
