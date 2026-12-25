@@ -22,6 +22,7 @@ const PRECACHE_URLS = [
   "./index.html",
   "./manifest.webmanifest"
 ];
+const PRECACHE_SET = new Set(PRECACHE_URLS);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -54,10 +55,17 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // 若请求落入同仓库其他子应用子路径（如 /ICU-app/pocus/），直接放行，绝不污染微泵助手缓存
+  // 根路径白名单放行：仅接管微泵助手自身的根导航与静态资源，
+  // 所有同仓兄弟子目录（/abg/、/pocus/、/npc-diet/、/formatter/ 及未来任意新增子应用）一律直接放行，绝不拦截或污染缓存！
   const scopePath = new URL(self.registration.scope).pathname;
   const subPath = url.pathname.startsWith(scopePath) ? url.pathname.slice(scopePath.length) : '';
-  if (/^(pocus|abg|vent|abx|ie|score|talk)(/|$)/i.test(subPath)) return;
+  if (request.mode === 'navigate') {
+    if (subPath !== '' && subPath !== 'index.html') return;
+  } else {
+    const isOwnRootFile = !subPath.includes('/') && PRECACHE_SET.has('./' + subPath);
+    const isOwnAsset = subPath.startsWith('assets/');
+    if (!isOwnRootFile && !isOwnAsset) return;
+  }
 
   // 页面导航：联网优先拉取最新版本，带 3.5 秒弱网超时熔断，电梯/手术室弱网立即秒切本地离线缓存
   if (request.mode === 'navigate') {
