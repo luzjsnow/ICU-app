@@ -1,0 +1,12 @@
+{
+  "id": "./",
+  "name": "Manuscript Formatter · 医学科研投稿排版工作台",
+  "short_name": "投稿排版台",
+  "description": "250 本医学/护理/生命科学期刊投稿包一键适配、EndNote/Zotero 双活域无损保护与真双盲脱敏工作台（纯浏览器本地运行）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "zh-CN"
+}
