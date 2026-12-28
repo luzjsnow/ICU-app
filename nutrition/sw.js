@@ -1,15 +1,15 @@
 /* eslint-disable no-restricted-globals */
 /**
  * 临床营养助手 PWA 离线缓存服务脚本（构建时自动生成）
- * 缓存版本：yingyang-pwa-v1.0.0-32785ae2b6
+ * 缓存版本：yingyang-pwa-v1.0.0-aadb0b171a
  */
 const CACHE_PREFIX = 'yingyang-pwa-';
-const CACHE_NAME = "yingyang-pwa-v1.0.0-32785ae2b6";
+const CACHE_NAME = "yingyang-pwa-v1.0.0-aadb0b171a";
 const PRECACHE_URLS = [
   "./",
   "./apple-touch-icon.png",
-  "./assets/index-CajP1dfH.css",
-  "./assets/index-T_9-ybpu.js",
+  "./assets/index-CQ7bDfDw.css",
+  "./assets/index-DIt8qzYA.js",
   "./assets/official-account-qr-B9XUR0YP.png",
   "./assets/official-wechat-qr-CGNWvuZ8.jpg",
   "./favicon.png",
