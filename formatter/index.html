@@ -41,19 +41,32 @@
       grid-template-columns: 342px 1fr;
       min-height: 100vh;
     }
+    aside.sidebar {
+      background: var(--sidebar-bg);
+      color: #f8fafc;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #1e293b;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
     @media (max-width: 960px) {
       .app-shell { grid-template-columns: 1fr; }
-      aside.sidebar { position: static; height: auto; }
+      aside.sidebar { position: static; height: auto; overflow: visible; }
       .journal-list { max-height: 280px; overflow-y: auto; }
       main.workspace { padding: 14px 12px 120px; }
+      .quickstart-strip { flex-wrap: wrap; }
     }
     .panel { overflow-x: auto; }
     .quickstart-strip {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 12px;
+      flex-wrap: nowrap;
       background: linear-gradient(90deg, #eff6ff, #f8fafc);
       border: 1px solid #bfdbfe;
       border-radius: 10px;
@@ -1166,10 +1179,10 @@
   <script>
     window.__MF_STATIC_WASM_MODE__ = true;
     window.__MF_INVITE_REQUIRED__ = true;
-    window.__MF_WEB_BUILD_VER__ = "20261228000425";
+    window.__MF_WEB_BUILD_VER__ = "20261228011107";
     
   </script>
-  <script src="./pyodide-bridge.js?v=20261228000425"></script>
+  <script src="./pyodide-bridge.js?v=20261228011107"></script>
 </head>
 <body>
   <div class="app-shell">
