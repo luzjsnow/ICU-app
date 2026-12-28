@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "临床营养助手 · 肠外与肠内联合营养配比速查",
+  "short_name": "临床营养助手",
+  "description": "面向临床医护人员的离线肠外/肠内联合营养热卡计算、三腔袋选型与 TNA 全合一单瓶拆算辅助工具（陆博士AI+应用团队）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
