@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "抗菌助手 · 抗感染指南速查与肾功能剂量辅助",
+  "short_name": "抗菌助手",
+  "description": "面向临床医护人员的纯离线抗感染指南速查、67 药五级抗菌谱、32 种耐药菌选药与肾功能/CRRT 剂量辅助工具（陆博士AI+应用团队）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070d19",
+  "theme_color": "#070d19",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
