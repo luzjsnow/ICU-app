@@ -43,22 +43,26 @@
     }
     @media (max-width: 960px) {
       .app-shell { grid-template-columns: 1fr; }
-    }
-
-    aside.sidebar {
-      background: var(--sidebar-bg);
-      color: #f8fafc;
-      padding: 16px 14px;
-      display: flex;
-      flex-direction: column;
-      border-right: 1px solid #1e293b;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-    }
-    @media (max-width: 960px) {
       aside.sidebar { position: static; height: auto; }
+      .journal-list { max-height: 280px; overflow-y: auto; }
+      main.workspace { padding: 14px 12px 120px; }
     }
+    .panel { overflow-x: auto; }
+    .quickstart-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(90deg, #eff6ff, #f8fafc);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 8px 13px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: #1e3a8a;
+    }
+    .quickstart-strip.hidden { display: none; }
     .brand {
       padding-bottom: 12px;
       border-bottom: 1px solid var(--sidebar-border);
@@ -800,7 +804,7 @@
       background: radial-gradient(circle at 20% 20%, rgba(30, 58, 138, 0.92), rgba(15, 23, 42, 0.97));
       backdrop-filter: blur(8px);
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       padding: 20px;
       overflow-y: auto;
@@ -809,6 +813,7 @@
     .invite-gate-card {
       width: 100%;
       max-width: 540px;
+      margin: auto;
       background: #ffffff;
       color: var(--text);
       border-radius: 16px;
@@ -1154,14 +1159,17 @@
       font-weight: 600;
     }
   </style>
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#0f172a" />
   <script>
     window.__MF_STATIC_WASM_MODE__ = true;
-    window.__MF_WEB_BUILD_VER__ = "20261224020035";
+    window.__MF_INVITE_REQUIRED__ = true;
+    window.__MF_WEB_BUILD_VER__ = "20261228000425";
     
   </script>
-  <script src="./pyodide-bridge.js?v=20261224020035"></script>
+  <script src="./pyodide-bridge.js?v=20261228000425"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -1220,6 +1228,10 @@
           <span>多厂商 AI 接口配置</span>
           <span id="aiStateBadge" style="font-size:11px;color:#94a3b8;">未启用</span>
         </button>
+        <button class="side-btn" id="openAboutTeamBtn">
+          <span>关于 / 离线桌面版与反馈</span>
+          <span style="font-size:11px;color:#94a3b8;">v1.0</span>
+        </button>
         <div class="side-btn-row hidden" id="nativeDirBtns">
           <button type="button" class="side-btn-compact" id="nativeOpenOutputsBtn">打开导出目录</button>
           <button type="button" class="side-btn-compact" id="nativeOpenJournalsBtn">自定义期刊库</button>
@@ -1233,13 +1245,17 @@
             <span id="webSessionExpiryText">邀请码会话有效</span>
             <button type="button" class="web-session-link" id="switchInviteCodeBtn">切换口令</button>
           </div>
-          <div id="webPrivacyNoticeText" style="color:#94a3b8;margin-top:3px;">导出文件将在 60 分钟后自动物理销毁</div>
+          <div id="webPrivacyNoticeText" style="color:#94a3b8;margin-top:3px;">纯浏览器本地内存运行，文稿与图片 100% 不上传服务器</div>
         </div>
       </div>
     </aside>
 
     <!-- 右侧主工作区 -->
     <main class="workspace">
+      <div id="quickstartStrip" class="quickstart-strip">
+        <div><strong>三步直出投稿包：</strong>① 左侧筛选并选中目标期刊 → ② 下方拖入整套投稿文件（主文稿 / Cover Letter / 图表 / 补充材料）→ ③ 点击「一键适配」生成初稿，按需补全黄标并下载最终投稿 ZIP（原稿 100% 只读保护）。</div>
+        <button type="button" id="dismissQuickstartBtn" class="btn btn-ghost btn-sm" style="color:#1e40af;flex-shrink:0;">我知道了</button>
+      </div>
       <!-- 当前期刊规则速览 -->
       <div class="panel">
         <div class="panel-header">
@@ -1830,9 +1846,12 @@
     <div class="modal">
       <div class="panel-header" style="margin-bottom:10px;">
         <div>
-          <h3 style="margin:0;font-size:16px;">多厂商 AI 接口配置（仅本地持久化保存，默认离线不调用）</h3>
-          <div class="panel-sub">支持 DeepSeek / OpenAI / Gemini / Claude / 硅基流动 / 通义千问 / Kimi / GLM / 本地 Ollama</div>
+          <h3 style="margin:0;font-size:16px;">多厂商 AI 接口配置（仅保存在本机浏览器，默认离线不调用）</h3>
+          <div id="aiModalSubDesc" class="panel-sub">支持 DeepSeek / OpenAI / Gemini / Claude / 硅基流动 / 通义千问 / Kimi / GLM / 本地 Ollama</div>
         </div>
+      </div>
+      <div id="aiWebCorsNotice" class="banner info hidden" style="margin-bottom:10px;font-size:12px;">
+        <strong>网页端直连提示：</strong>API Key 仅存本机浏览器，绝不经由第三方中转或上传至作者服务器。受浏览器跨域（CORS）策略限制，网页端推荐选用支持浏览器直连的厂商（<strong>DeepSeek / 硅基流动 SiliconFlow / OpenRouter / 智谱 GLM / 通义千问</strong>）；如需调用私有中转站或本地 Ollama，请获取 Windows 独立离线 .exe 客户端。
       </div>
 
       <div class="form-field">
@@ -1860,7 +1879,7 @@
         <datalist id="cfgModelDatalist"></datalist>
       </div>
       <div class="form-field">
-        <label>5. API Key（本地 Ollama 留空即可）</label>
+        <label id="cfgApiKeyLabel">5. API Key（本地 Ollama 留空即可）</label>
         <input id="cfgApiKey" type="password" placeholder="sk-..." />
       </div>
 
@@ -1872,6 +1891,34 @@
           <button type="button" class="btn btn-secondary btn-sm" id="closeAiModalBtn">取消</button>
           <button type="button" class="btn btn-primary btn-sm" id="saveAiCfgBtn">保存配置</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 关于 / 官方渠道与离线桌面版获取弹窗 -->
+  <div id="aboutTeamModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:520px;">
+      <div class="panel-header" style="margin-bottom:10px;">
+        <div>
+          <h3 style="margin:0;font-size:16.5px;">关于 Manuscript Formatter · 医学科研投稿排版工作台</h3>
+          <div class="panel-sub">版本 v1.0 · 内置 250 本医学 / 肿瘤 / 护理 / 生命科学精校期刊（23 本强制双盲）</div>
+        </div>
+      </div>
+      <div style="font-size:12.5px;color:#334155;line-height:1.65;margin-bottom:12px;">
+        <div><strong>开发者署名：</strong>陆博士AI+应用团队</div>
+        <div><strong>官方联系邮箱：</strong>1587664372@qq.com</div>
+        <div><strong>核心隐私承诺：</strong>所有投稿 Word 文稿、图片与 AI Key 均 100% 在您本机本地处理，绝不上传至任何远程服务器，原稿只读永不覆写；EndNote 与 Zotero 活域字节级无损保护。</div>
+        <div><strong>功能说明：</strong>本工具用于辅助医学与生命科学论文格式预检、结构化重排、双盲脱敏与投稿系统填表速查；正式提交前请务必结合目标期刊最新 Author Guidelines 复核终稿与图表。</div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:14px;">
+        <img id="aboutQrImg" src="./assets/official-wechat-qr.jpg" alt="官方微信小助手二维码" style="width:104px;height:104px;border-radius:8px;border:1px solid #cbd5e1;object-fit:contain;background:#fff;flex-shrink:0;" />
+        <div style="font-size:12px;color:#475569;line-height:1.6;">
+          <div style="font-weight:700;color:#0f172a;margin-bottom:4px;">扫码添加官方微信小助手「Dr.Lu Ai+应用」</div>
+          <div>备注<strong>“投稿排版”</strong>：免费领取最新网页定时邀请码、获取免安装 <strong>Windows 离线 .exe 客户端</strong>（免邀请码、支持自定义建刊与本地 Ollama/无 CORS 限制），并反馈新增目标期刊或体验建议。</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="button" class="btn btn-primary btn-sm" id="closeAboutTeamModalBtn">关闭</button>
       </div>
     </div>
   </div>
@@ -4155,7 +4202,11 @@
     function requireAiCfg() {
       const cfg = loadAiCfg();
       if (!cfg.base_url || !cfg.model) {
-        alert('请先点击左下角「多厂商 AI 接口配置」选择厂商并填写 API Key（或选择本地 Ollama）。');
+        alert(
+          runtimePublicWebMode
+            ? '请先点击左下角「多厂商 AI 接口配置」选择支持浏览器直连的厂商（如 DeepSeek / SiliconFlow / OpenRouter / 智谱 / 通义千问）并填写 API Key。'
+            : '请先点击左下角「多厂商 AI 接口配置」选择厂商并填写 API Key（或选择本地 Ollama）。'
+        );
         document.getElementById('openAiConfigBtn').click();
         return null;
       }
@@ -5151,8 +5202,8 @@
       const stems = _getQueuedManuscriptStems();
       if (!stems.length) return null;
 
-      // 优先命中当前会话正在编辑的同稿件草稿（即使刚改完未点保存就换了新期刊重跑）
-      if (submissionFormDraft && submissionFormDraft.manuscript_fingerprint) {
+      // 优先命中当前会话正在编辑的同稿件草稿（仅当存在未清除的本地存储记忆或当前草稿已被用户手工编辑过）
+      if (submissionFormDraft && submissionFormDraft.manuscript_fingerprint && submissionFormDirty) {
         const curSrcStem = _normFileStem((currentRunResult?.source_file || '').split(/[\\/]/).pop());
         if (curSrcStem && stems.includes(curSrcStem)) {
           return JSON.parse(JSON.stringify(submissionFormDraft));
@@ -5753,15 +5804,15 @@
               </div>
             </div>
             <div class="sf-author-grid">
-              ${cell(idx, 'first_name', 'First / Given Name', a.first_name, '名 (如 Zi-Jian)')}
+              ${cell(idx, 'first_name', 'First / Given Name', a.first_name, '名 (如 Wei)')}
               ${cell(idx, 'middle_name', 'Middle Name', a.middle_name, '中间名（可选）')}
-              ${cell(idx, 'last_name', 'Last / Family Name', a.last_name, '姓 (如 Lu)')}
+              ${cell(idx, 'last_name', 'Last / Family Name', a.last_name, '姓 (如 Zhang)')}
               ${cell(idx, 'degree', 'Degree 学位', a.degree, 'MD, PhD')}
               ${cell(idx, 'email', 'Email 邮箱', a.email, '待补邮箱', true)}
               ${cell(idx, 'orcid', 'ORCID', a.orcid, '0000-0000-0000-0000', Boolean(a.is_corresponding))}
               ${cell(idx, 'department', 'Department 科室', a.department, 'Department of ...')}
               ${cell(idx, 'institution', 'Institution 单位/医院', a.institution || (a.affiliations?.[0] || ''), 'Hospital / University')}
-              ${cell(idx, 'city', 'City 城市', a.city, 'Guangzhou')}
+              ${cell(idx, 'city', 'City 城市', a.city, 'Beijing')}
               ${cell(idx, 'country', 'Country 国家', a.country, 'China')}
             </div>
             <div class="sf-credit-row">
@@ -6126,7 +6177,10 @@
       if (!fp) return;
       if (!confirm('确定清空本篇稿件在浏览器中的本地记忆吗？（下次换投其他杂志将重新从原稿解析，不会自动带入已手工补充的邮箱/ORCID/推荐审稿人）')) return;
       clearManuscriptMemoryByFp(fp);
+      submissionFormDirty = false;
+      usePreservedMemoryForRun = false;
       document.getElementById('sfMemoryHitBadge')?.classList.add('hidden');
+      refreshStep1MemoryHint();
       const st = document.getElementById('sfSaveStatusBanner');
       if (st) {
         st.className = 'banner warn';
@@ -6214,6 +6268,18 @@
         ? aiProviders.filter(p => !p.desktop_only)
         : aiProviders;
       sel.innerHTML = visibleProviders.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+      const ollamaOpt = document.querySelector('#cfgProtocol option[value="ollama_native"]');
+      if (ollamaOpt) ollamaOpt.hidden = Boolean(runtimePublicWebMode);
+      const corsNotice = document.getElementById('aiWebCorsNotice');
+      if (corsNotice) corsNotice.classList.toggle('hidden', !runtimePublicWebMode);
+      const subDesc = document.getElementById('aiModalSubDesc');
+      if (subDesc && runtimePublicWebMode) {
+        subDesc.textContent = '支持 DeepSeek / 硅基流动 / OpenRouter / 智谱 GLM / 通义千问 / OpenAI / Gemini / Claude';
+      }
+      const keyLbl = document.getElementById('cfgApiKeyLabel');
+      if (keyLbl && runtimePublicWebMode) {
+        keyLbl.textContent = '5. API Key（仅存本机浏览器 localStorage，不上传任何服务器）';
+      }
       if (!sel.dataset.bound) {
         sel.addEventListener('change', () => applyProviderPreset(sel.value));
         sel.dataset.bound = '1';
@@ -6751,6 +6817,7 @@
     let _nativeSaveBusy = false;
     let _downloadApplyBusy = false;
     document.addEventListener('click', async (e) => {
+      if (e.defaultPrevented) return;
       const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
       if (!a || a.dataset?.bypassIntercept === '1') return;
       const bridge = getNativeBridge();
@@ -7031,9 +7098,21 @@
 
     async function safePublicWebDownload(url, filename, openInNewTab = false) {
       // 公网模式下经 fetch 下载/预览，彻底避免邀请码跨期 401 时浏览器整页跳出成原始 JSON 丢光工作台状态！
+      // 在 Safari/移动端同步点击上下文中先打开占位窗口，避免异步 fetch 后 window.open 被拦截
+      let previewWin = null;
+      if (openInNewTab) {
+        previewWin = window.open('about:blank', '_blank');
+        if (previewWin) {
+          try {
+            previewWin.opener = null;
+            previewWin.document.write('<p style="font-family:sans-serif;padding:24px;color:#334155;">正在准备预览文件，请稍候...</p>');
+          } catch (_) {}
+        }
+      }
       try {
         const res = await fetch(url);
         if (!res.ok) {
+          if (previewWin && !previewWin.closed) previewWin.close();
           const errData = await safeReadJson(res);
           if (!(res.status === 401 && errData.code === 'INVITE_REQUIRED')) {
             alert(formatApiError(errData, '下载失败（文件可能已到期自动清理，请重新生成）。'));
@@ -7042,9 +7121,10 @@
         }
         const blob = await res.blob();
         const blobUrl = URL.createObjectURL(blob);
-        if (openInNewTab) {
-          window.open(blobUrl, '_blank', 'noopener');
+        if (openInNewTab && previewWin && !previewWin.closed) {
+          previewWin.location.href = blobUrl;
         } else {
+          if (previewWin && !previewWin.closed) previewWin.close();
           const tmp = document.createElement('a');
           tmp.href = blobUrl;
           tmp.download = filename || 'download';
@@ -7054,9 +7134,39 @@
         }
         setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
       } catch (err) {
+        if (previewWin && !previewWin.closed) previewWin.close();
         alert('下载失败：' + (err?.message || err));
       }
     }
+
+    // 首次三步轻引导条与「关于 / 离线桌面版」弹窗交互
+    (function initQuickstartAndAbout() {
+      const strip = document.getElementById('quickstartStrip');
+      if (strip && localStorage.getItem('mf_hide_quickstart_v1') === '1') {
+        strip.classList.add('hidden');
+      }
+      document.getElementById('dismissQuickstartBtn')?.addEventListener('click', () => {
+        strip?.classList.add('hidden');
+        localStorage.setItem('mf_hide_quickstart_v1', '1');
+      });
+      const aboutBackdrop = document.getElementById('aboutTeamModalBackdrop');
+      const aboutQr = document.getElementById('aboutQrImg');
+      document.getElementById('openAboutTeamBtn')?.addEventListener('click', () => {
+        if (aboutQr) {
+          aboutQr.src = window.__MF_STATIC_WASM_MODE__
+            ? './assets/official-wechat-qr.jpg'
+            : '/api/auth/qr?v=' + Date.now();
+          aboutQr.onerror = () => { aboutQr.style.display = 'none'; };
+        }
+        aboutBackdrop?.classList.remove('hidden');
+      });
+      document.getElementById('closeAboutTeamModalBtn')?.addEventListener('click', () => {
+        aboutBackdrop?.classList.add('hidden');
+      });
+      aboutBackdrop?.addEventListener('click', (ev) => {
+        if (ev.target === aboutBackdrop) aboutBackdrop.classList.add('hidden');
+      });
+    })();
 
     document.getElementById('inviteVerifyBtn')?.addEventListener('click', submitInviteCodeVerify);
     document.getElementById('inviteCodeInput')?.addEventListener('keydown', (e) => {

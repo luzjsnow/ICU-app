@@ -27,21 +27,23 @@
   let rpcSeq = 0;
   const pendingRpcs = new Map();
 
-  // ---- 1. 引擎加载状态浮条（不打断操作，就绪后自动低调绿灯） ----
+  // ---- 1. 引擎加载状态浮条（置顶右上角，绝不遮挡右下角主操作栏及邀请码弹窗，就绪后自动轻收起） ----
   let engineBarEl = null;
+  let engineHideTimer = null;
   function ensureEngineBar() {
     if (engineBarEl || !document.body) return engineBarEl;
     const bar = document.createElement('div');
     bar.id = 'mfWasmEngineBar';
     bar.style.cssText =
-      'position:fixed;right:14px;bottom:14px;z-index:8500;max-width:360px;' +
+      'position:fixed;right:14px;top:12px;z-index:880;max-width:340px;' +
       'background:rgba(15,23,42,0.92);color:#e2e8f0;border:1px solid #334155;' +
-      'border-radius:10px;padding:8px 12px;font-size:11.5px;line-height:1.45;' +
-      'box-shadow:0 10px 26px rgba(15,23,42,0.28);backdrop-filter:blur(6px);transition:opacity 0.25s;';
+      'border-radius:10px;padding:7px 11px;font-size:11.5px;line-height:1.45;' +
+      'box-shadow:0 8px 22px rgba(15,23,42,0.22);backdrop-filter:blur(6px);transition:opacity 0.25s;';
     bar.innerHTML =
       '<div style="display:flex;align-items:center;gap:7px;">' +
         '<span id="mfWasmDot" style="width:8px;height:8px;border-radius:50%;background:#38bdf8;flex-shrink:0;"></span>' +
         '<span id="mfWasmText" style="flex:1;">正在后台准备浏览器端 Python 排版引擎...</span>' +
+        '<button type="button" id="mfWasmRetryBtn" style="display:none;background:#2563eb;color:#fff;border:none;border-radius:5px;padding:2px 7px;font-size:11px;cursor:pointer;">重试</button>' +
         '<button type="button" id="mfWasmHideBtn" title="收起提示" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:13px;padding:0 2px;">×</button>' +
       '</div>' +
       '<div id="mfWasmProgWrap" style="margin-top:5px;height:4px;background:#1e293b;border-radius:999px;overflow:hidden;">' +
@@ -50,6 +52,21 @@
     document.body.appendChild(bar);
     const hideBtn = document.getElementById('mfWasmHideBtn');
     if (hideBtn) hideBtn.addEventListener('click', () => { bar.style.display = 'none'; });
+    const retryBtn = document.getElementById('mfWasmRetryBtn');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', () => {
+        if (worker) {
+          try { worker.terminate(); } catch (_) {}
+          worker = null;
+        }
+        workerReady = false;
+        workerInitError = '';
+        retryBtn.style.display = 'none';
+        const wrap = document.getElementById('mfWasmProgWrap');
+        if (wrap) wrap.style.display = 'block';
+        startPyodideWorker();
+      });
+    }
     engineBarEl = bar;
     return bar;
   }
@@ -57,21 +74,30 @@
   function updateEngineBar(percent, text, isError = false, isReady = false) {
     const bar = ensureEngineBar();
     if (!bar) return;
-    if (isError || percent < 100) bar.style.display = 'block';
+    if (engineHideTimer) { clearTimeout(engineHideTimer); engineHideTimer = null; }
+    bar.style.display = 'block';
+    bar.style.opacity = '1';
     const dot = document.getElementById('mfWasmDot');
     const txt = document.getElementById('mfWasmText');
     const fill = document.getElementById('mfWasmProgFill');
     const wrap = document.getElementById('mfWasmProgWrap');
+    const retryBtn = document.getElementById('mfWasmRetryBtn');
     if (txt) txt.textContent = text;
     if (fill) fill.style.width = `${Math.max(5, Math.min(100, percent))}%`;
     if (dot) {
       dot.style.background = isError ? '#f87171' : (isReady ? '#4ade80' : '#38bdf8');
     }
-    if (isReady && wrap) {
-      wrap.style.display = 'none';
-      setTimeout(() => {
-        if (engineBarEl && workerReady) engineBarEl.style.opacity = '0.78';
-      }, 2800);
+    if (retryBtn) retryBtn.style.display = isError ? 'inline-block' : 'none';
+    if (wrap) wrap.style.display = (isReady || isError) ? 'none' : 'block';
+    if (isReady) {
+      engineHideTimer = setTimeout(() => {
+        if (engineBarEl && workerReady) {
+          engineBarEl.style.opacity = '0';
+          setTimeout(() => {
+            if (engineBarEl && workerReady) engineBarEl.style.display = 'none';
+          }, 260);
+        }
+      }, 3200);
     }
   }
 
@@ -88,6 +114,9 @@
   }
 
   function getInviteSlots(forceFresh = false) {
+    const defaultInviteReq = typeof window.__MF_INVITE_REQUIRED__ === 'boolean'
+      ? window.__MF_INVITE_REQUIRED__
+      : true;
     if (!inviteSlotsPromise || forceFresh) {
       const ts = Date.now();
       inviteSlotsPromise = nativeFetch(
@@ -95,10 +124,10 @@
         { cache: 'no-store' }
       )
         .then(r => {
-          if (!r.ok) return { invite_required: false, slots: [] };
+          if (!r.ok) return { invite_required: defaultInviteReq, load_error: true, slots: [] };
           return r.json();
         })
-        .catch(() => ({ invite_required: false, slots: [] }));
+        .catch(() => ({ invite_required: defaultInviteReq, load_error: true, slots: [] }));
     }
     return inviteSlotsPromise;
   }
@@ -157,6 +186,9 @@
     const sess = req ? readSavedSession(cfg) : null;
     const nowSec = Date.now() / 1000;
     const authenticated = !req || Boolean(sess);
+    if (authenticated && !CLOUD_BASE) {
+      startPyodideWorker();
+    }
     return jsonResponse(200, {
       public_web_mode: true,
       wasm_static_mode: true,
@@ -167,10 +199,13 @@
       expires_at_local: sess ? sess.exp_local : null,
       remaining_seconds: sess ? Math.max(0, Math.floor(sess.exp - nowSec)) : null,
       ui: cfg.ui || {
-        period_label_zh: cfg.period_label_zh || '每 24 小时（每日 00:00 自动刷新）',
+        period_label_zh: cfg.period_label_zh || '每 7 天（每周一 00:00 自动刷新）',
         retention_minutes: 0,
-        notice: '网页端基于浏览器本地 WASM 引擎运行，您的文稿与图片 100% 在本机内存处理、绝不上传至任何服务器。',
-        owner_signature: '陆博士AI+应用团队',
+        privacy_label_zh: '纯浏览器本地内存运行，文稿与图片 100% 不上传服务器',
+        notice: cfg.load_error
+          ? '口令配置加载受阻，请检查网络连接或关闭广告拦截插件后刷新重试。'
+          : '网页端基于浏览器本地 WASM 引擎运行，您的文稿与图片 100% 在本机内存处理、绝不上传至任何服务器。',
+        owner_signature: '陆博士AI+应用团队 · 联系邮箱 1587664372@qq.com',
         show_qr: true,
         qr_url: './assets/official-wechat-qr.jpg',
         contact_title: '扫码免费领取当期定时邀请码',
@@ -231,6 +266,9 @@
     if (okResp) return okResp;
 
     const nowSec = Date.now() / 1000;
+    if (cfg.load_error) {
+      return jsonResponse(503, { detail: '口令配置加载失败，请检查网络或关闭拦截插件后刷新重试。' });
+    }
     if (!findActiveSlots(cfg, nowSec).length) {
       return jsonResponse(401, { detail: '当前网页邀请码排期已超期，请联系官方微信小助手获取最新版网页地址。' });
     }
@@ -281,6 +319,9 @@
     };
     worker.onerror = (err) => {
       workerInitError = err?.message || 'Web Worker 运行异常';
+      workerReady = false;
+      try { worker?.terminate(); } catch (_) {}
+      worker = null;
       updateEngineBar(100, '引擎异常：' + workerInitError, true, false);
       for (const [id, entry] of pendingRpcs.entries()) {
         pendingRpcs.delete(id);
@@ -293,6 +334,9 @@
 
   function callWorkerRpc(method, url, bodyText, bodyB64) {
     startPyodideWorker();
+    if (!workerReady && !workerInitError) {
+      updateEngineBar(35, '首次使用正在加载本地 Python 引擎（约 18MB，就绪后自动继续）...', false, false);
+    }
     const id = ++rpcSeq;
     return new Promise((resolve, reject) => {
       pendingRpcs.set(id, { resolve, reject });
@@ -429,7 +473,9 @@
       } else if (init.body instanceof ArrayBuffer) {
         bodyB64 = await arrayBufferToBase64(init.body);
       } else if (ArrayBuffer.isView(init.body)) {
-        bodyB64 = await arrayBufferToBase64(init.body.buffer);
+        bodyB64 = await arrayBufferToBase64(
+          init.body.buffer.slice(init.body.byteOffset, init.body.byteOffset + init.body.byteLength)
+        );
       } else if (typeof Blob !== 'undefined' && init.body instanceof Blob) {
         bodyB64 = await arrayBufferToBase64(await init.body.arrayBuffer());
       } else {
@@ -453,46 +499,16 @@
     });
   };
 
-  // 页面加载完成后：注册独立作用域 Service Worker，并在后台静默预热 Pyodide 引擎
+  // 页面加载完成后：注册独立作用域 Service Worker（Worker 仅在验证通过或免密模式下由 handleAuthStatus/verify 启动，避免未验码即空耗流量与遮挡门禁）
   window.addEventListener('DOMContentLoaded', () => {
     if (!CLOUD_BASE) {
-      startPyodideWorker();
-      // 顺手把隐私提示微调为更准确的本地 WASM 说明
       const privHint = document.getElementById('invitePrivacyHint');
       if (privHint) privHint.textContent = '纯浏览器本地内存排版，文稿绝不上传服务器';
+      const privNotice = document.getElementById('webPrivacyNoticeText');
+      if (privNotice) privNotice.textContent = '纯浏览器本地内存运行，文稿与图片 100% 不上传服务器';
     }
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   });
-
-  // 兜底拦截任何直接点击 /api/runs/*/download/* 的 <a> 标签，确保在 GitHub Pages 下 100% 走 Blob 下载/预览
-  document.addEventListener('click', (e) => {
-    const a = e.target?.closest?.('a[href]');
-    if (!a) return;
-    const href = a.getAttribute('href') || '';
-    if (!href.includes('/api/runs/') || !href.includes('/download/')) return;
-    if (e.defaultPrevented) return;
-    e.preventDefault();
-    const isPreview = a.getAttribute('target') === '_blank';
-    const dlName = a.getAttribute('download') || decodeURIComponent(href.split('/').pop()?.split('?')[0] || 'download');
-    window.fetch(href)
-      .then(async (res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        if (isPreview) {
-          window.open(url, '_blank', 'noopener');
-        } else {
-          const tmp = document.createElement('a');
-          tmp.href = url;
-          tmp.download = dlName;
-          document.body.appendChild(tmp);
-          tmp.click();
-          tmp.remove();
-        }
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
-      })
-      .catch((err) => alert('文件读取失败：' + (err?.message || err)));
-  }, false);
 })();

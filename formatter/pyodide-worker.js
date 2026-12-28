@@ -97,10 +97,18 @@ self.onmessage = async (event) => {
       py.globals.set('_req_body_text', String(bodyText || ''));
       py.globals.set('_req_body_b64', String(bodyB64 || ''));
       const outJson = py.runPython(`
-import json as _json
-_res = handle_wasm_request(_req_method, _req_url, _req_body_text, _req_body_b64)
-_json.dumps(_res, ensure_ascii=False)
+import gc as _gc, json as _json
+try:
+    _res = handle_wasm_request(_req_method, _req_url, _req_body_text, _req_body_b64)
+    _out = _json.dumps(_res, ensure_ascii=False)
+finally:
+    for _k in ('_req_method', '_req_url', '_req_body_text', '_req_body_b64', '_res'):
+        if _k in globals():
+            del globals()[_k]
+    _gc.collect()
+_out
 `);
+      py.globals.delete('_out');
       self.postMessage({ type: 'rpc_result', id, result: JSON.parse(outJson) });
     } catch (err) {
       self.postMessage({
