@@ -6,8 +6,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#050911",
-  "theme_color": "#060b15",
+  "background_color": "#06070a",
+  "theme_color": "#07090d",
   "lang": "zh-CN",
   "categories": ["medical", "education", "utilities"],
   "icons": [
