@@ -1195,6 +1195,13 @@
     }
     .refine-card.is-collapsed .refine-card-header {
       margin-bottom: 0;
+      flex-wrap: nowrap;
+    }
+    .refine-card.is-collapsed .refine-card-header > div:first-child > div {
+      display: none !important;
+    }
+    .refine-card.is-collapsed .refine-card-header > div:last-child > :not(.refine-collapse-btn):not(.badge) {
+      display: none !important;
     }
     .refine-card-header {
       display: flex;
@@ -1861,10 +1868,10 @@
   <script>
     window.__MF_STATIC_WASM_MODE__ = true;
     window.__MF_INVITE_REQUIRED__ = true;
-    window.__MF_WEB_BUILD_VER__ = "20261230002813";
+    window.__MF_WEB_BUILD_VER__ = "20261230003459";
     
   </script>
-  <script src="./pyodide-bridge.js?v=20261230002813"></script>
+  <script src="./pyodide-bridge.js?v=20261230003459"></script>
 </head>
 <body>
   <div class="app-shell">
