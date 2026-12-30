@@ -3,7 +3,7 @@
  * 严格遵循同仓多应用缓存隔离规范：只清理 formatter-pwa- 前缀旧缓存，绝不触碰微泵/血气/超声缓存！
  */
 const CACHE_PREFIX = 'formatter-pwa-';
-const APP_CACHE_NAME = `${CACHE_PREFIX}20261229212531`;
+const APP_CACHE_NAME = `${CACHE_PREFIX}20261230002813`;
 const PYODIDE_CACHE_NAME = `${CACHE_PREFIX}pyodide-v0.27.5`;
 
 const PRECACHE_ASSETS = [

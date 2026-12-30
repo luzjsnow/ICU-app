@@ -35,19 +35,19 @@
     const bar = document.createElement('div');
     bar.id = 'mfWasmEngineBar';
     bar.style.cssText =
-      'position:fixed;right:14px;top:12px;z-index:880;max-width:340px;' +
-      'background:rgba(15,23,42,0.92);color:#e2e8f0;border:1px solid #334155;' +
-      'border-radius:10px;padding:7px 11px;font-size:11.5px;line-height:1.45;' +
-      'box-shadow:0 8px 22px rgba(15,23,42,0.22);backdrop-filter:blur(6px);transition:opacity 0.25s;';
+      'position:fixed;right:16px;top:14px;z-index:880;max-width:348px;' +
+      'background:rgba(11,20,32,0.93);color:#f1f5f9;border:1px solid rgba(148,163,184,0.24);' +
+      'border-radius:11px;padding:8px 12px;font-size:11.5px;line-height:1.45;' +
+      'box-shadow:0 12px 28px rgba(7,14,24,0.28);backdrop-filter:blur(8px);transition:opacity 0.25s;';
     bar.innerHTML =
-      '<div style="display:flex;align-items:center;gap:7px;">' +
-        '<span id="mfWasmDot" style="width:8px;height:8px;border-radius:50%;background:#38bdf8;flex-shrink:0;"></span>' +
+      '<div style="display:flex;align-items:center;gap:8px;">' +
+        '<span id="mfWasmDot" style="width:7.5px;height:7.5px;border-radius:50%;background:#38bdf8;flex-shrink:0;"></span>' +
         '<span id="mfWasmText" style="flex:1;">正在后台准备浏览器端 Python 排版引擎...</span>' +
-        '<button type="button" id="mfWasmRetryBtn" style="display:none;background:#2563eb;color:#fff;border:none;border-radius:5px;padding:2px 7px;font-size:11px;cursor:pointer;">重试</button>' +
+        '<button type="button" id="mfWasmRetryBtn" style="display:none;background:#1e4fd6;color:#fff;border:none;border-radius:6px;padding:2.5px 8px;font-size:11px;cursor:pointer;">重试</button>' +
         '<button type="button" id="mfWasmHideBtn" title="收起提示" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:13px;padding:0 2px;">×</button>' +
       '</div>' +
-      '<div id="mfWasmProgWrap" style="margin-top:5px;height:4px;background:#1e293b;border-radius:999px;overflow:hidden;">' +
-        '<div id="mfWasmProgFill" style="height:100%;width:8%;background:linear-gradient(90deg,#38bdf8,#2563eb);transition:width 0.3s;"></div>' +
+      '<div id="mfWasmProgWrap" style="margin-top:6px;height:3.5px;background:rgba(148,163,184,0.2);border-radius:999px;overflow:hidden;">' +
+        '<div id="mfWasmProgFill" style="height:100%;width:8%;background:linear-gradient(90deg,#0f766e,#2563eb);transition:width 0.3s;"></div>' +
       '</div>';
     document.body.appendChild(bar);
     const hideBtn = document.getElementById('mfWasmHideBtn');
