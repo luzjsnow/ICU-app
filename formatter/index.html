@@ -76,6 +76,74 @@
       color: #1e3a8a;
     }
     .quickstart-strip.hidden { display: none; }
+    /* 极简一键适配折叠样式 */
+    .step1-adv-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 8px 12px;
+      margin-top: 8px;
+    }
+    .step1-adv-box > summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+    .step1-adv-box > summary::-webkit-details-marker { display: none; }
+    .step1-adv-box > summary::before {
+      content: '▸';
+      display: inline-block;
+      margin-right: 6px;
+      color: #2563eb;
+      transition: transform 0.15s;
+    }
+    .step1-adv-box[open] > summary::before { transform: rotate(90deg); }
+    .more-dl-drawer {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 8px 12px;
+      margin-top: 10px;
+    }
+    .more-dl-drawer > summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      user-select: none;
+    }
+    .refine-card.is-collapsed {
+      padding-top: 11px;
+      padding-bottom: 11px;
+      background: #f8fafc;
+      border-color: #e2e8f0;
+    }
+    .refine-card.is-collapsed > :not(.refine-card-header) {
+      display: none !important;
+    }
+    .refine-card.is-collapsed .refine-card-header {
+      margin-bottom: 0;
+    }
+    .refine-collapse-btn {
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .refine-collapse-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
     .brand {
       padding-bottom: 12px;
       border-bottom: 1px solid var(--sidebar-border);
@@ -1179,10 +1247,10 @@
   <script>
     window.__MF_STATIC_WASM_MODE__ = true;
     window.__MF_INVITE_REQUIRED__ = true;
-    window.__MF_WEB_BUILD_VER__ = "20261228011107";
+    window.__MF_WEB_BUILD_VER__ = "20261229212531";
     
   </script>
-  <script src="./pyodide-bridge.js?v=20261228011107"></script>
+  <script src="./pyodide-bridge.js?v=20261229212531"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -1330,42 +1398,54 @@
 
         <div class="run-bar">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-            <div class="options-group">
-              <label><input type="checkbox" id="optAutoJournalEditor" checked /> 自动替换杂志名/主编/文章类型</label>
-              <label><input type="checkbox" id="optConvertTiff" checked /> 图片转 LZW 无损 TIFF</label>
-              <label><input type="checkbox" id="optThreeLine" checked /> 表格转医学三线表</label>
-              <label><input type="checkbox" id="optCslUnlinkedStep1" checked /> 同步生成 CSL 格式化文献直投版 + .ris（原主文仍保留 EndNote / Zotero 活域）</label>
+            <div style="font-size:12.5px;color:#475569;line-height:1.5;">
+              <span style="display:inline-block;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;margin-right:6px;">全自动默认预设</span>
+              自动识别论著/病例 · 替换刊名与主编 · 图转无损 TIFF · 医学三线表 · 保留 EndNote/Zotero 活域
             </div>
             <div style="display:flex;align-items:center;gap:12px;">
               <span id="runStatus" style="font-size:13px;color:#475569;"></span>
-              <button id="runBtn" class="btn btn-primary" disabled>一键适配并生成初稿投稿包</button>
+              <button id="runBtn" class="btn btn-primary" disabled style="padding:10px 20px;font-size:14px;">一键适配并生成投稿包</button>
             </div>
           </div>
 
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;">
-            <div>
-              <label style="display:block;font-size:11.5px;color:#475569;margin-bottom:3px;font-weight:600;">文稿类型（默认自动识别病例/论著/综述）</label>
-              <select id="inputManuscriptType" style="width:100%;padding:6px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;background:#fff;">
-                <option value="auto" selected>自动识别（推荐：论著 / 病例报告 / 综述）</option>
-                <option value="original_research">论著（Original Research / Article）</option>
-                <option value="case_report">病例报告（Case Report / Case Series）</option>
-                <option value="review">综述（Review Article）</option>
-                <option value="brief_report">短篇报告（Brief Report / Letter）</option>
-              </select>
+          <details id="step1AdvancedOptions" class="step1-adv-box">
+            <summary>
+              <span>高级适配选项（默认已按期刊智能预设，95% 情况无需手改）</span>
+              <span id="step1AdvSummaryTag" style="font-size:11.5px;color:#64748b;font-weight:500;">点击展开微调开关 / 主编 / 文稿类型</span>
+            </summary>
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:10px;">
+              <div class="options-group">
+                <label><input type="checkbox" id="optAutoJournalEditor" checked /> 自动替换杂志名/主编/文章类型</label>
+                <label><input type="checkbox" id="optConvertTiff" checked /> 图片转 LZW 无损 TIFF</label>
+                <label><input type="checkbox" id="optThreeLine" checked /> 表格转医学三线表</label>
+                <label><input type="checkbox" id="optCslUnlinkedStep1" checked /> 同步生成 CSL 格式化文献直投版 + .ris（原主文仍保留 EndNote / Zotero 活域）</label>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;">
+                <div>
+                  <label style="display:block;font-size:11.5px;color:#475569;margin-bottom:3px;font-weight:600;">文稿类型（默认自动识别病例/论著/综述）</label>
+                  <select id="inputManuscriptType" style="width:100%;padding:6px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;background:#fff;">
+                    <option value="auto" selected>自动识别（推荐：论著 / 病例报告 / 综述）</option>
+                    <option value="original_research">论著（Original Research / Article）</option>
+                    <option value="case_report">病例报告（Case Report / Case Series）</option>
+                    <option value="review">综述（Review Article）</option>
+                    <option value="brief_report">短篇报告（Brief Report / Letter）</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block;font-size:11.5px;color:#475569;margin-bottom:3px;font-weight:600;">目标期刊主编（自动填入，可随时手改）</label>
+                  <input id="inputEditorName" type="text" style="width:100%;padding:6px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;" />
+                </div>
+                <div>
+                  <label style="display:block;font-size:11.5px;color:#475569;margin-bottom:3px;font-weight:600;">投稿信称呼（自动填入，可随时手改）</label>
+                  <input id="inputSalutation" type="text" style="width:100%;padding:6px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;" />
+                </div>
+                <div>
+                  <label style="display:block;font-size:11.5px;color:#475569;margin-bottom:3px;font-weight:600;">冷门原投稿杂志名（选填，常见与投稿语境自动识别）</label>
+                  <input id="inputSourceJournal" type="text" style="width:100%;padding:6px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;" placeholder="可留空，投稿信内旧刊名已支持自动识别" />
+                </div>
+              </div>
             </div>
-            <div>
-              <label style="display:block;font-size:11.5px;color:#475569;margin-bottom:3px;font-weight:600;">目标期刊主编（自动填入，可随时手改）</label>
-              <input id="inputEditorName" type="text" style="width:100%;padding:6px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;" />
-            </div>
-            <div>
-              <label style="display:block;font-size:11.5px;color:#475569;margin-bottom:3px;font-weight:600;">投稿信称呼（自动填入，可随时手改）</label>
-              <input id="inputSalutation" type="text" style="width:100%;padding:6px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;" />
-            </div>
-            <div>
-              <label style="display:block;font-size:11.5px;color:#475569;margin-bottom:3px;font-weight:600;">冷门原投稿杂志名（选填，常见与投稿语境自动识别）</label>
-              <input id="inputSourceJournal" type="text" style="width:100%;padding:6px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;" placeholder="可留空，投稿信内旧刊名已支持自动识别" />
-            </div>
-          </div>
+          </details>
         </div>
       </div>
 
@@ -1376,22 +1456,27 @@
             <h2 class="panel-title" id="resultTitle">适配完成</h2>
             <div class="panel-sub" id="resultSub"></div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a id="zipDownloadBtn" class="btn btn-primary btn-sm" href="#">下载完整投稿包 (.zip)</a>
-            <button type="button" id="openOutputFolderBtn" class="btn btn-secondary btn-sm hidden">打开本地导出目录</button>
-            <a id="cslDownloadBtn" class="btn btn-success btn-sm hidden" href="#">CSL 格式化文献直投版 (.docx)</a>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <a id="zipDownloadBtn" class="btn btn-primary" href="#" style="padding:8px 16px;">下载完整投稿包 (.zip)</a>
             <a id="trackDownloadBtn" class="btn btn-success btn-sm hidden" href="#">导师修订审阅版 (.docx)</a>
-            <a id="risDownloadBtn" class="btn btn-secondary btn-sm hidden" href="#">提取文献库 (.ris)</a>
             <a id="subFormHtmlBtn" class="btn btn-secondary btn-sm hidden" href="#" target="_blank">投稿填表速抄单 (.html)</a>
-            <a id="subFormDocxBtn" class="btn btn-secondary btn-sm hidden" href="#">填表清单 (.docx)</a>
-            <a id="docxReportBtn" class="btn btn-secondary btn-sm" href="#">完整改动报告 (.docx)</a>
-            <a id="htmlReportBtn" class="btn btn-secondary btn-sm" href="#" target="_blank">网页版报告 (.html)</a>
+            <button type="button" id="openOutputFolderBtn" class="btn btn-secondary btn-sm hidden">打开本地导出目录</button>
           </div>
         </div>
 
         <div id="endnoteBanner" class="banner pass"></div>
         <div id="metricsGrid" class="metrics-grid"></div>
-        <div id="quickDownloadChips" class="download-chips"></div>
+        <details id="moreDownloadsDrawer" class="more-dl-drawer">
+          <summary id="moreDownloadsSummary">展开更多单独文件与改动报告（可按需单下某一份文件或在线预览报告）</summary>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding-bottom:8px;border-bottom:1px dashed #cbd5e1;">
+            <a id="cslDownloadBtn" class="btn btn-success btn-sm hidden" href="#">CSL 格式化文献直投版 (.docx)</a>
+            <a id="risDownloadBtn" class="btn btn-secondary btn-sm hidden" href="#">提取文献库 (.ris)</a>
+            <a id="subFormDocxBtn" class="btn btn-secondary btn-sm hidden" href="#">填表清单 (.docx)</a>
+            <a id="docxReportBtn" class="btn btn-secondary btn-sm" href="#">完整改动报告 (.docx)</a>
+            <a id="htmlReportBtn" class="btn btn-secondary btn-sm" href="#" target="_blank">网页版报告 (.html)</a>
+          </div>
+          <div id="quickDownloadChips" class="download-chips" style="margin-top:8px;"></div>
+        </details>
 
         <div class="tabs" style="margin-top:18px;">
           <button class="tab-btn active" data-tab="tabRefine" id="tabRefineBtn">第二步：补全缺失 & AI 精简（直出终稿）</button>
@@ -1404,17 +1489,21 @@
 
         <!-- Tab 1 (核心闭环): 交互式补全缺失 + AI 红绿 Diff 采纳写回终稿 -->
         <div id="tabRefine" class="tab-pane active">
+          <div id="step2QuickStatusBanner" class="banner pass hidden" style="margin-bottom:12px;font-size:13px;"></div>
           <!-- A. 缺失项交互式补全表单 -->
-          <div class="refine-card">
+          <div id="missingRefineCard" class="refine-card">
             <div class="refine-card-header">
               <h3 class="refine-card-title">A. 缺失项交互式补全（零编造，填完自动消除 Word 黄色占位）</h3>
-              <span id="missingCountTag" class="badge missing_required">0 项待补充</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span id="missingCountTag" class="badge missing_required">0 项待补充</span>
+                <button type="button" class="refine-collapse-btn" data-toggle-card="missingRefineCard">收起</button>
+              </div>
             </div>
             <div id="slotFillContainer"></div>
           </div>
 
           <!-- B. 摘要 AI 智能适配 + 红绿 Diff -->
-          <div class="refine-card">
+          <div id="abstractRefineCard" class="refine-card">
             <div class="refine-card-header">
               <div>
                 <h3 class="refine-card-title">B. 摘要缩字 / 结构重排（红绿 Diff 审校 + 数值守恒防火墙）</h3>
@@ -1425,6 +1514,7 @@
                 <button type="button" class="btn btn-secondary btn-sm hidden" id="undoAiAbstractBtn">撤销本次 AI 修改</button>
                 <button type="button" class="btn btn-ghost btn-sm" id="useOrigAbstractBtn">采用原稿摘要</button>
                 <span id="aiAbstractStatus" style="font-size:12px;color:#475569;"></span>
+                <button type="button" class="refine-collapse-btn" data-toggle-card="abstractRefineCard">收起</button>
               </div>
             </div>
 
@@ -1476,6 +1566,7 @@
                 <button type="button" class="btn btn-secondary btn-sm hidden" id="undoAiHighlightsBtn">撤销本次 AI 修改</button>
                 <button type="button" class="btn btn-ghost btn-sm" id="useOrigHighlightsBtn">采用原稿 Highlights</button>
                 <span id="aiHlStatus" style="font-size:12px;color:#475569;"></span>
+                <button type="button" class="refine-collapse-btn" data-toggle-card="highlightsRefineCard">收起</button>
               </div>
             </div>
             <div id="highlightsEditorList"></div>
@@ -1492,7 +1583,10 @@
                 <h3 class="refine-card-title">D. 图表移入 Supplement 治理（支持指定补充表/图编号，自动同步改正文与补充文件）</h3>
                 <div style="font-size:12px;color:#64748b;" id="displayLimitStatusLine"></div>
               </div>
-              <span id="displayCountBadge" class="badge pass">0 项</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span id="displayCountBadge" class="badge pass">0 项</span>
+                <button type="button" class="refine-collapse-btn" data-toggle-card="displayManageCard">收起</button>
+              </div>
             </div>
             <div id="existingSuppBanner" class="banner info hidden" style="margin-bottom:8px;font-size:12.5px;"></div>
             <div id="citationOrderBanner" class="banner pass hidden" style="margin-bottom:10px;font-size:12.5px;"></div>
@@ -1541,6 +1635,7 @@
                 <button type="button" class="btn btn-outline btn-sm" id="runAiBodyTrimBtn">全文快速挑 6 段精简</button>
                 <button type="button" class="btn btn-ghost btn-sm hidden" id="clearAllBodyTrimsBtn">撤销全部瘦身（采用原稿）</button>
                 <span id="aiBodyTrimStatus" style="font-size:12px;color:#475569;"></span>
+                <button type="button" class="refine-collapse-btn" data-toggle-card="bodyTrimCard">收起</button>
               </div>
             </div>
             <div id="bodyTrimProgressBanner" class="banner info" style="margin-bottom:10px;font-size:12.5px;"></div>
@@ -1556,7 +1651,10 @@
                 <h3 class="refine-card-title">F. 补充材料合包治理、旧版去重与目标期刊命名适配（eTable/eFigure vs Table S/Figure S）</h3>
                 <div style="font-size:12px;color:#64748b;" id="suppPolicyLine"></div>
               </div>
-              <span id="suppCountBadge" class="badge pass">0 份</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span id="suppCountBadge" class="badge pass">0 份</span>
+                <button type="button" class="refine-collapse-btn" data-toggle-card="suppConsolidateCard">收起</button>
+              </div>
             </div>
             <div id="suppDuplicateBanner" class="banner warn hidden" style="margin-bottom:8px;font-size:12.5px;"></div>
             <table>
@@ -1779,7 +1877,14 @@
         </div>
         <div class="form-field"><label>二级子方向</label><input id="jmSubspecialty" type="text" placeholder="如 临床肿瘤学 / 肿瘤护理学" /></div>
 
-        <div class="form-field"><label>参考影响因子 (IF)</label><input id="jmIf" type="number" step="0.1" placeholder="如 15.2" /></div>
+        <div class="form-field">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <label style="margin:0;">参考影响因子 (IF)</label>
+            <a id="jmCheckIfLink" href="https://www.letpub.com.cn/index.php?page=journalapp" target="_blank" rel="noopener" style="font-size:11px;color:#2563eb;text-decoration:none;font-weight:600;">核对最新 IF ↗</a>
+          </div>
+          <input id="jmIf" type="number" step="0.1" placeholder="留空或填最新 JCR IF" style="margin-top:4px;" />
+          <div id="jmIfSourceHint" style="font-size:11px;color:#64748b;margin-top:3px;line-height:1.4;"></div>
+        </div>
         <div class="form-field"><label>JCR 分区</label>
           <select id="jmJcr">
             <option value="Q1">Q1</option><option value="Q2">Q2</option><option value="Q3">Q3</option><option value="Q4">Q4</option><option value="">未填写</option>
@@ -2959,10 +3064,14 @@
         }
       }
 
-      document.getElementById('quickDownloadChips').innerHTML = latestDownloadableFiles
-        .filter(f => !f.filename.endsWith('.json') && !f.filename.endsWith('.html'))
+      const chipFiles = latestDownloadableFiles.filter(f => !f.filename.endsWith('.json') && !f.filename.endsWith('.html'));
+      document.getElementById('quickDownloadChips').innerHTML = chipFiles
         .map(f => `<a class="btn btn-secondary btn-sm" href="${escapeHtml(f.url)}" data-file-key="${escapeHtml(f.key || '')}" data-rel-path="${escapeHtml(f.rel_path || '')}">下载 ${escapeHtml(f.rel_path)}</a>`)
         .join('');
+      const moreSum = document.getElementById('moreDownloadsSummary');
+      if (moreSum) {
+        moreSum.textContent = `展开更多单独文件与改动报告（共 ${chipFiles.length} 个独立文档 + 改动/填表报告，可按需单下）`;
+      }
 
       // EndNote / Zotero 活域校验横幅
       const en = r.endnote_integrity;
@@ -3037,6 +3146,7 @@
 
       // ---- 渲染 Step 2 交互补全与 AI 红绿 Diff 面板 ----
       renderRefinePanel(r, j, resetRefineInputs, isBrandNewRun);
+      applySmartStep2Collapse(r, j);
 
       // ---- 渲染按杂志定制的投稿系统填表 & 作者速抄面板并同步本稿本地记忆 ----
       initSubmissionFormPanel(r.submission_metadata || null, isBrandNewRun);
@@ -3131,6 +3241,82 @@
 
       if (isBrandNewRun) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
       refreshFloatingApplyBar();
+    }
+
+    function setRefineCardCollapsed(cardId, collapsed) {
+      const card = document.getElementById(cardId);
+      if (!card) return;
+      card.classList.toggle('is-collapsed', Boolean(collapsed));
+      const btn = card.querySelector(`.refine-collapse-btn[data-toggle-card="${cardId}"]`);
+      if (btn) btn.textContent = collapsed ? '展开按需微调' : '收起';
+    }
+
+    document.querySelectorAll('.refine-collapse-btn[data-toggle-card]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cid = btn.dataset.toggleCard;
+        const card = document.getElementById(cid);
+        if (!card) return;
+        setRefineCardCollapsed(cid, !card.classList.contains('is-collapsed'));
+      });
+    });
+
+    function applySmartStep2Collapse(r, j) {
+      const m = r?.parsed?.metrics || {};
+      const audits = r?.audit_items || [];
+      const missingCnt = (r?.missing_annotations || []).length;
+      const absOver = Boolean(j?.abstract_max_words && m.abstract_words > j.abstract_max_words);
+      const absMismatch = audits.some(a => a.code === 'ABSTRACT_STRUCTURE_MISMATCH' && a.severity !== 'pass');
+      const needAbs = absOver || absMismatch;
+
+      const hlRequired = Boolean(j?.highlights_required);
+      const hlBullets = (m.highlights_bullets || []).filter(x => String(x || '').trim());
+      const maxHlChars = j?.highlights_max_chars || 85;
+      const needHl = hlRequired && (hlBullets.length < 3 || hlBullets.some(b => b.length > maxHlChars));
+
+      const activeDisp = (r?.parsed?.display_items || []).filter(x => !x.moved_to_supplement).length;
+      const dispOver = Boolean(j?.tables_and_figures_combined_max && activeDisp > j.tables_and_figures_combined_max);
+      const ordFail = r?.parsed?.citation_order_check && r.parsed.citation_order_check.passed === false;
+      const needDisp = dispOver || ordFail;
+
+      const bodyOver = Boolean(j?.main_text_max_words && m.main_text_words > j.main_text_max_words);
+
+      const suppPlan = r?.parsed?.supplementary_plan || {};
+      const suppFiles = suppPlan.files || [];
+      const needSupp = Boolean(
+        suppFiles.length && (
+          suppPlan.needs_consolidation ||
+          suppFiles.some(f => f.suspected_duplicate_of)
+        )
+      );
+
+      setRefineCardCollapsed('missingRefineCard', missingCnt === 0);
+      setRefineCardCollapsed('abstractRefineCard', !needAbs);
+      if (hlRequired) setRefineCardCollapsed('highlightsRefineCard', !needHl);
+      if ((r?.parsed?.display_items || []).length) setRefineCardCollapsed('displayManageCard', !needDisp);
+      setRefineCardCollapsed('bodyTrimCard', !bodyOver);
+      if (suppFiles.length) setRefineCardCollapsed('suppConsolidateCard', !needSupp);
+
+      const quickBanner = document.getElementById('step2QuickStatusBanner');
+      if (quickBanner) {
+        const pendingReasons = [];
+        if (missingCnt > 0) pendingReasons.push(`${missingCnt} 项缺失待补`);
+        if (needAbs) pendingReasons.push('摘要需调整');
+        if (needHl) pendingReasons.push('Highlights 待完善');
+        if (needDisp) pendingReasons.push('图表超限或顺序待调');
+        if (bodyOver) pendingReasons.push('正文超字数');
+        if (needSupp) pendingReasons.push('补充材料建议合包/去重');
+
+        quickBanner.classList.remove('hidden');
+        if (pendingReasons.length === 0) {
+          quickBanner.className = 'banner pass';
+          quickBanner.innerHTML =
+            '<strong>已全部达标，可一步直接投稿！</strong> 本稿字数、摘要、图表与必备声明均已合规，直接点击上方 <strong>「下载完整投稿包 (.zip)」</strong> 即可提交；下方各模块已自动收起，如需 AI 润色或微调可随时点击展开。';
+        } else {
+          quickBanner.className = 'banner info';
+          quickBanner.innerHTML =
+            `<strong>智能聚焦模式：</strong>已自动为您展开需关注的 <strong>${pendingReasons.join(' · ')}</strong>，其余已达标模块已自动折叠，减少干扰（点击右侧「展开按需微调」可随时打开）。`;
+        }
+      }
     }
 
     function maxNum(...nums) { return Math.max(...nums.map(x => Number(x) || 0)); }
@@ -6402,6 +6588,25 @@
       document.getElementById('jmDiscipline').value = m.discipline || 'clinical_medicine';
       document.getElementById('jmSubspecialty').value = m.subspecialty_zh || '';
       document.getElementById('jmIf').value = (m.impact_factor !== null && m.impact_factor !== undefined) ? m.impact_factor : '';
+      const ifHintEl = document.getElementById('jmIfSourceHint');
+      if (ifHintEl) {
+        const noteStr = (m.metrics_year_note || '').trim();
+        if (noteStr) {
+          const isMeasured = noteStr.includes('官网实测') || noteStr.includes('精校库') || noteStr.includes('Wikipedia');
+          ifHintEl.style.color = isMeasured ? '#15803d' : '#b45309';
+          ifHintEl.textContent = noteStr;
+        } else {
+          ifHintEl.style.color = '#64748b';
+          ifHintEl.textContent = '';
+        }
+      }
+      const checkIfLink = document.getElementById('jmCheckIfLink');
+      if (checkIfLink) {
+        const qName = (obj?.name || document.getElementById('jmAiNameInput')?.value || '').trim();
+        checkIfLink.href = qName
+          ? `https://www.letpub.com.cn/index.php?page=journalapp&view=search&searchname=${encodeURIComponent(qName)}`
+          : 'https://www.letpub.com.cn/index.php?page=journalapp';
+      }
       document.getElementById('jmJcr').value = m.jcr_quartile ?? '';
       document.getElementById('jmCas').value = m.cas_division || '';
       document.getElementById('jmCasTop').checked = Boolean(m.cas_top);
